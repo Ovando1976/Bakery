@@ -1,0 +1,11 @@
+[
+  {"name":"Morning Croissant","slug":"morning-croissant","category":"Pastries","basePrice":3.75,"images":["/cakes/croissant.jpg"],"tags":["popular"],"allergens":["gluten","dairy"],"stations":["Bake"],"active":true},
+  {"name":"Cinnamon Roll","slug":"cinnamon-roll","category":"Pastries","basePrice":4.25,"images":["/cakes/cinnamon.jpg"],"tags":["glaze"],"allergens":["gluten","dairy"],"stations":["Bake","Finish"],"active":true},
+  {"name":"Custom Cake","slug":"custom-cake","category":"Cakes","basePrice":35.0,
+    "modifiers":[
+      {"id":"size","type":"select","options":[{"v":"6\"", "delta":0},{"v":"8\"", "delta":10},{"v":"10\"", "delta":20}]},
+      {"id":"flavor","type":"select","options":[{"v":"vanilla"},{"v":"chocolate"},{"v":"red velvet","delta":5}]},
+      {"id":"inscription","type":"text","max":28,"deltaPerChar":0}
+    ],
+    "allergens":["gluten","eggs","dairy"],"leadTimeHours":24,"stations":["Bake","Finish"],"active":true}
+]

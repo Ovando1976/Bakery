@@ -1,0 +1,147 @@
+# -----------------------------
+# OS / Editor
+# -----------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.orig
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# -----------------------------
+# Node / pnpm
+# -----------------------------
+node_modules/
+.pnpm-store/
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# -----------------------------
+# Build / Cache
+# -----------------------------
+dist/
+build/
+out/
+.next/
+.vercel/
+.turbo/
+coverage/
+.tmp/
+temp/
+tmp/
+.cache/
+.cache-loader/
+node_modules/.cache/
+.webpack/
+
+# Expo / Metro
+.expo/
+.expo-shared/
+web-build/
+.expo-go/
+.expo-dev/
+*.expo/
+*.expo-dev/
+# Metro often writes under node_modules/.cache (already ignored above)
+
+# React Native
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/.cxx/
+ios/Pods/
+ios/build/
+*.xcworkspace
+*.xcuserdatad/
+*.xcuserstate
+*.pbxuser
+*.mode1v3
+*.mode2v3
+
+# Xcode derived data (when built locally)
+~/Library/Developer/Xcode/DerivedData/
+
+# -----------------------------
+# Environment / Secrets
+# -----------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Firebase service accounts (NEVER commit secrets)
+serviceAccount.json
+*.serviceAccount.json
+**/serviceAccount.json
+**/*.serviceAccount.json
+
+# If you store base64 blobs locally (keep only in env)
+*.b64
+*.pem
+*.p12
+*.key
+*.keystore
+*.jks
+
+# Firebase local artifacts
+.firebase/
+firebase-debug.log
+
+# -----------------------------
+# Functions (TypeScript build output)
+# -----------------------------
+# If your Cloud Functions compile TS -> lib/, ignore the output
+functions/lib/
+customer-app/packages/functions/lib/
+# Keep sources:
+!functions/src/
+!customer-app/packages/functions/src/
+
+# -----------------------------
+# Web frameworks (if present in admin or other apps)
+# -----------------------------
+# CRA / Vite / Gatsby / Next build outputs
+admin/build/
+apps/**/build/
+apps/**/dist/
+apps/**/.cache/
+
+# -----------------------------
+# Images & design app temp files
+# -----------------------------
+*.psd
+*.ai
+*.sketch
+*.tmp
+.~lock.*
+~$*.doc*
+~$*.xls*
+~$*.ppt*
+
+# -----------------------------
+# Codespaces / Devcontainer (keep definitions, ignore state)
+# -----------------------------
+**/.devcontainer/local-history/
+**/.devcontainer/.cache/
+
+# -----------------------------
+# Logs
+# -----------------------------
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+# Firebase service accounts (NEVER commit)
+customer-app/packages/firebase-seed/scripts/*.json
+serviceAccount.json
+*.serviceAccount.json
+**/serviceAccount.json
+**/*.serviceAccount.json

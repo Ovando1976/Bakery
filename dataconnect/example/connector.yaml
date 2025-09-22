@@ -1,0 +1,18 @@
+connectorId: example
+generate:
+  javascriptSdk:
+    - outputDir: ../../src/dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ../..
+      react: true
+      angular: false
+    - outputDir: ../../customer-app/src/dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ../../customer-app
+      react: true
+      angular: false
+    - outputDir: ../../admin/src/dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ../../admin
+      react: true
+      angular: false

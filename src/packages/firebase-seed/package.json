@@ -1,0 +1,1 @@
+{ "name":"@bakery/firebase-seed","version":"0.1.0","private":true,"type":"module","scripts":{"import":"node scripts/import_seed.mjs"},"dependencies":{"firebase-admin":"^12.5.0"} }

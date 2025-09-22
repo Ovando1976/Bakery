@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    /* ---------- Helpers (for later hardening) ---------- */
+    function signedIn() { return request.auth != null; }
+    function hasRole(role) { return signedIn() && role in request.auth.token.roles; }
+    function isStaff() { return hasRole('staff') || hasRole('manager') || hasRole('admin'); }
+
+    /* ---------- Public config / catalog ---------- */
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if hasRole('admin');
+    }
+
+    match /menuItems/{id} {
+      allow read: if true;
+      allow write: if hasRole('manager') || hasRole('admin');
+    }
+
+    match /preorderCampaigns/{id} {
+      allow read: if true;
+      allow write: if hasRole('manager') || hasRole('admin');
+    }
+
+    match /capacityRules/{id} {
+      allow read: if true;
+      allow write: if hasRole('manager') || hasRole('admin');
+    }
+
+    /* ---------- DEV-FRIENDLY: open endpoints so demo works without Auth ---------- */
+    // Orders: list, create, update (e.g., "Mark Ready") from Admin UI
+    match /orders/{id} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+    }
+
+    // KDS tickets: allow client-side fallback to create/read station tasks
+    match /stations/{id} {
+      allow read, write: if true;
+    }
+
+    // Demo cart items used by the Expo app
+    match /carts/{id} {
+      allow read, write: if true;
+    }
+
+    /* ---------- Default deny for everything else ---------- */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

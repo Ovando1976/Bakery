@@ -1,0 +1,4 @@
+{
+    "orgs/three-little-birds/sites/main/employees/alex": {"active": true, "firstName":"Alex","lastName":"Rivera","roles":["employee"],"siteId":"main","stations":["bench","oven"],"skills":{"bench":3,"oven":2},"certs":[{"type":"servsafe-handler","expiry":"2026-03-01"}],"wage":{"rate":16.5,"currency":"USD","type":"hourly"}},
+    "orgs/three-little-birds/sites/main/employees/maya": {"active": true, "firstName":"Maya","lastName":"Chen","roles":["employee"],"siteId":"main","stations":["mixer","bench"],"skills":{"mixer":1,"bench":3},"certs":[{"type":"allergen","expiry":"2025-11-10"}],"wage":{"rate":15,"currency":"USD","type":"hourly"}}
+  }

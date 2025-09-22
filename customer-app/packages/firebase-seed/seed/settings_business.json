@@ -1,0 +1,21 @@
+{
+  "businessName": "Three Little Birds Bakeshop",
+  "brand": {
+    "primary": "#2F855A",
+    "accent": "#F6AD55",
+    "text": "#1A202C"
+  },
+  "contact": {
+    "email": "orders@3littlebirds.example",
+    "phone": "+1-340-555-0123"
+  },
+  "locations": [
+    {
+      "id": "main",
+      "name": "Main Kitchen",
+      "pickup": { "open": "08:00", "close": "18:00", "days": ["Mon","Tue","Wed","Thu","Fri","Sat"] }
+    }
+  ],
+  "pickupSlots": { "intervalMinutes": 30, "start": "08:00", "end": "17:30" },
+  "tipOptions": [0, 0.1, 0.15, 0.2]
+}

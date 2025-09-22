@@ -1,0 +1,1 @@
+{ "functions":{"source":".","ignore":["node_modules",".git","dist"],"runtime":"nodejs20"},"emulators":{"functions":{"port":5001},"firestore":{"port":8080},"ui":{"enabled":true}} }

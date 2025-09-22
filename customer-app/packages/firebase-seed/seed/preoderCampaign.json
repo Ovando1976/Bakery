@@ -1,0 +1,18 @@
+[{
+  "slug": "thanksgiving-2025",
+  "title": "Thanksgiving Preorder 2025",
+  "active": true,
+  "orderWindow": { "open": "2025-10-15T00:00:00-04:00", "close": "2025-11-24T12:00:00-04:00" },
+  "pickup": { "dates": ["2025-11-26", "2025-11-27"], "locationId": "main", "slotStart": "08:00", "slotEnd": "16:00", "intervalMinutes": 15 },
+  "items": [
+    { "sku": "TK-PUMP-9", "name": "Pumpkin Pie 9\"", "price": 22, "stations": ["Bake","Finish"], "allergens": ["gluten","eggs","dairy"] },
+    { "sku": "TK-APPLE-9", "name": "Apple Pie 9\"", "price": 20, "stations": ["Bake","Finish"], "allergens": ["gluten"] },
+    { "sku": "TK-PEC-9", "name": "Pecan Pie 9\"", "price": 24, "stations": ["Bake","Finish"], "allergens": ["gluten","nuts","eggs","dairy"] },
+    { "sku": "TK-ROLLS-12", "name": "Dinner Rolls (12)", "price": 10, "stations": ["Bake"], "allergens": ["gluten"] }
+  ],
+  "promoCopy": "Order by noon Nov 24. Pick up Nov 26–27.",
+  "capacityOverrides": [
+    { "station": "Bake", "windowMinutes": 60, "unitsPerWindow": 40 },
+    { "station": "Finish", "windowMinutes": 60, "unitsPerWindow": 25 }
+  ]
+}]

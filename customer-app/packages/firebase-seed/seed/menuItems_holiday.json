@@ -1,0 +1,6 @@
+[
+  { "name":"Pumpkin Pie 9\"", "slug":"pumpkin-pie-9", "category":"Holiday", "basePrice":22, "stations":["Bake","Finish"], "tags":["thanksgiving"], "active":true },
+  { "name":"Apple Pie 9\"", "slug":"apple-pie-9", "category":"Holiday", "basePrice":20, "stations":["Bake","Finish"], "tags":["thanksgiving"], "active":true },
+  { "name":"Pecan Pie 9\"", "slug":"pecan-pie-9", "category":"Holiday", "basePrice":24, "stations":["Bake","Finish"], "tags":["thanksgiving"], "active":true },
+  { "name":"Dinner Rolls (12)", "slug":"dinner-rolls-12", "category":"Holiday", "basePrice":10, "stations":["Bake"], "tags":["thanksgiving"], "active":true }
+]

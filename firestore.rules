@@ -1,0 +1,191 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ───────── Helpers ───────── */
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin()    { return isSignedIn() && request.auth.token.admin == true; }
+    function isOwner(uid) { return isSignedIn() && uid == request.auth.uid; }
+    function hasRole(role){ return isSignedIn() && role in request.auth.token.roles; }
+
+    /* Validators */
+    function isString(v) { return v is string; }
+    function isNum(v)    { return v is number; }
+    function isStringArray(a) { return a is list && a.size() <= 20; }
+    function hasGeo(m) { return m is map && ('lat' in m) && ('lng' in m) && isNum(m.lat) && isNum(m.lng); }
+
+    /* Convenience fetchers for parent restaurant */
+    function restDoc(restId)      { return get(/databases/$(database)/documents/restaurants/$(restId)); }
+    function restOwnerId(restId)  { return restDoc(restId).data.ownerId; }
+    function restPublished(restId){ return restDoc(restId).data.published == true; }
+
+    /* ───────── Restaurants ───────── */
+    match /restaurants/{id} {
+      // Public if published; owners/admins can read drafts
+      allow read: if resource.data.published == true || isAdmin() || isOwner(resource.data.ownerId);
+
+      // Owners create drafts (admin later verifies/publishes)
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && (!('isVerified' in request.resource.data) || request.resource.data.isVerified == false)
+        && (!('published'  in request.resource.data) || request.resource.data.published  == false)
+        && isString(request.resource.data.name)
+        && (!('island' in request.resource.data) || isString(request.resource.data.island))
+        && (!('cuisineTags' in request.resource.data) || isStringArray(request.resource.data.cuisineTags))
+        && ('geo' in request.resource.data && hasGeo(request.resource.data.geo));
+
+      // Owners can edit safe fields; cannot touch locked/admin fields
+      allow update: if isOwner(resource.data.ownerId)
+        && !(resource.data.diff(request.resource.data).changedKeys().hasAny(
+             ['published','isVerified','rating','ratingAvg','ratingCount','ownerId','nameLower']
+           ))
+        && (!('name' in request.resource.data) || isString(request.resource.data.name))
+        && (!('island' in request.resource.data) || isString(request.resource.data.island))
+        && (!('cuisineTags' in request.resource.data) || isStringArray(request.resource.data.cuisineTags))
+        && (!('geo' in request.resource.data) || hasGeo(request.resource.data.geo));
+
+      // Admins full control
+      allow update, delete: if isAdmin();
+
+      /* Nested menu items */
+      match /menuItems/{itemId} {
+        allow read: if restPublished(id) || isAdmin() || (isSignedIn() && restOwnerId(id) == request.auth.uid);
+
+        function validMenuItem(d) {
+          return ('name' in d) && ('price' in d)
+            && isString(d.name) && isNum(d.price) && d.price >= 0
+            && (!('currency' in d) || isString(d.currency))
+            && (!('category' in d) || isString(d.category))
+            && (!('description' in d) || isString(d.description))
+            && (!('tags' in d) || isStringArray(d.tags))
+            && (!('imageUrls' in d) || isStringArray(d.imageUrls))
+            && (!('isAvailable' in d) || (d.isAvailable is bool));
+        }
+
+        allow create: if isAdmin()
+          || (isSignedIn() && restOwnerId(id) == request.auth.uid && validMenuItem(request.resource.data));
+        allow update: if isAdmin()
+          || (isSignedIn() && restOwnerId(id) == request.auth.uid && validMenuItem(request.resource.data));
+        allow delete: if isAdmin() || (isSignedIn() && restOwnerId(id) == request.auth.uid);
+      }
+
+      /* Per-restaurant ratings */
+      match /ratings/{uid} {
+        allow read: if true;
+        allow write: if isSignedIn()
+          && request.auth.uid == uid
+          && (request.resource.data.score is number)
+          && request.resource.data.score >= 1
+          && request.resource.data.score <= 5;
+      }
+    }
+
+    /* ───────── Recipes ───────── */
+    match /recipes/{id} {
+      allow read: if resource.data.isPublished == true || isAdmin() || isOwner(resource.data.ownerId);
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && (!('isPublished' in request.resource.data) || request.resource.data.isPublished == false);
+      // Owners edit but cannot publish or set aggregates
+      allow update: if isAdmin()
+        || (isOwner(resource.data.ownerId)
+            && !(resource.data.diff(request.resource.data).changedKeys().hasAny(['isPublished','ratingAvg'])));
+      allow delete: if isAdmin() || isOwner(resource.data.ownerId);
+    }
+
+    /* ───────── Events ───────── */
+    match /events/{id} {
+      allow read: if resource.data.published == true
+                  || resource.data.isPublic == true
+                  || isAdmin() || isOwner(resource.data.ownerId);
+      allow create, update, delete: if isAdmin();
+
+      match /rsvps/{uid} {
+        allow read:   if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+        allow create: if isSignedIn() && request.auth.uid == uid;
+        allow update, delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      }
+    }
+
+    /* ───────── KDS (DEV-open read for fast progress) ───────── */
+    // Top-level /tickets (if used)
+    match /tickets/{ticketId} {
+      allow read: if true; // DEV-OPEN: make public to unblock KDS reads
+      allow create, update: if isAdmin() || hasRole('manager') || hasRole('lead') || hasRole('packer');
+      allow delete: if isAdmin();
+    }
+    // Nested /orgs/{org}/sites/{site}/tickets (if used)
+    match /orgs/{org}/sites/{site}/tickets/{ticketId} {
+      allow read: if true; // DEV-OPEN
+      allow create, update: if isAdmin() || hasRole('manager') || hasRole('lead') || hasRole('packer');
+      allow delete: if isAdmin();
+    }
+    // Helpful for Expo/labels/runs if you're on org/site structure
+    match /orgs/{org}/sites/{site}/orders/{orderId}  { allow read: if true; }
+    match /orgs/{org}/sites/{site}/runs/{runId}      { allow read: if true; allow write: if isAdmin() || hasRole('lead') || hasRole('manager'); }
+    match /orgs/{org}/sites/{site}/readyEvents/{id}  { allow create: if isSignedIn(); }
+    match /orgs/{org}/sites/{site}/labels/{labelId}  { allow read: if true; }
+
+    /* ───────── DEV-OPEN ACCESS while building (keep as you had) ───────── */
+    match /menuItems/{id}        { allow read, write: if true; }
+    match /orders/{id}           { allow read, write: if true; }
+    match /stations/{id}         { allow read, write: if true; }
+    match /cateringLeads/{id}    { allow read, write: if true; }
+    match /cateringQuotes/{id}   { allow read, write: if true; }
+    match /cateringPackages/{id} { allow read, write: if true; }
+    match /carts/{id}            { allow read, write: if true; }
+    match /prepTasks/{id}        { allow read, write: if true; }
+    match /inventory/{id}        { allow read, write: if true; }
+    match /receipts/{id}         { allow read, write: if true; }
+
+    match /opsTasks/{id}         { allow read, write: if true; }
+    match /opsTaskTemplates/{id} { allow read, write: if true; }
+    match /opsSOPs/{id}          { allow read, write: if true; }
+
+    match /marketingCampaigns/{id} { allow read, write: if true; }
+    match /socialPosts/{id}      { allow read, write: if true; }
+    match /assets/{id}           { allow read, write: if true; }
+
+    match /staff/{id}            { allow read, write: if true; }
+    match /timeOff/{id}          { allow read, write: if true; }
+
+    match /vendors/{id}          { allow read, write: if true; }
+    match /expenses/{id}         { allow read, write: if true; }
+    match /budgets/{id}          { allow read, write: if true; }
+
+    match /sanitationLogs/{id}   { allow read, write: if true; }
+    match /tempLogs/{id}         { allow read, write: if true; }
+    match /wasteLogs/{id}        { allow read, write: if true; }
+    match /incidents/{id}        { allow read, write: if true; }
+
+    match /popEvents/{id}        { allow read, write: if true; }
+    match /popEventItems/{id}    { allow read, write: if true; }
+
+    match /designs/{id}          { allow read, write: if true; }
+    match /reviews/{id}          { allow read, write: if true; }
+
+    match /promoCodes/{id}       { allow read, write: if true; }
+
+    match /inventoryItems/{id}        { allow read, write: if true; }
+    match /receipts/{id}              { allow read, write: if true; }
+    match /counts/{id}                { allow read, write: if true; }
+    match /inventoryAdjustments/{id}  { allow read, write: if true; }
+
+    /* Optional top-level RSVPs */
+    match /rsvps/{rsvpId} {
+      allow read:   if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    /* User profiles */
+    match /users/{uid} {
+      allow read, create, update, delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    /* ───────── Default deny ───────── */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
